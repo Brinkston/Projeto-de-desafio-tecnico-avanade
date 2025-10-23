@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  # API Gateway - Production overrides
+  api-gateway:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=https://+:443;http://+:80
+      - ASPNETCORE_Kestrel__Certificates__Default__Password=${CERT_PASSWORD}
+      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
+    ports:
+      - "${GATEWAY_HTTPS_PORT:-443}:443"
+      - "${GATEWAY_PORT:-80}:80"
+    volumes:
+      - ${CERT_PATH}:/https/:ro
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  # Authentication Service - Production overrides
+  auth-service:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  # Inventory Service - Production overrides
+  inventory-service:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  # Sales Service - Production overrides
+  sales-service:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  # Authentication Database - Production overrides
+  auth-db:
+    environment:
+      - MSSQL_PID=Standard
+    ports: []  # Remove external port exposure
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+
+  # Inventory Database - Production overrides
+  inventory-db:
+    environment:
+      - MSSQL_PID=Standard
+    ports: []  # Remove external port exposure
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+
+  # Sales Database - Production overrides
+  sales-db:
+    environment:
+      - MSSQL_PID=Standard
+    ports: []  # Remove external port exposure
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+
+  # RabbitMQ - Production overrides
+  rabbitmq:
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      # Remove management port exposure in production
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+networks:
+  ecommerce-network:
+    driver: overlay
+    attachable: true
